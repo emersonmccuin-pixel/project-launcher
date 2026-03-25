@@ -1,0 +1,224 @@
+{
+  "name": "project-launcher",
+  "displayName": "Project Launcher",
+  "description": "Bookmark projects, manage persistent sessions, and navigate between workspaces",
+  "version": "0.5.0",
+  "publisher": "emerson",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:projectLauncherProjects",
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "package": "rm -f *.vsix && vsce package",
+    "deploy": "npm run package && code --install-extension *.vsix --force"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.15.0",
+    "typescript": "^5.3.0"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "projectLauncher",
+          "title": "Project Launcher",
+          "icon": "resources/launcher.svg"
+        }
+      ]
+    },
+    "views": {
+      "projectLauncher": [
+        {
+          "id": "projectLauncherProjects",
+          "name": "Projects"
+        },
+        {
+          "id": "projectLauncherOrphaned",
+          "name": "Orphaned Sessions"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "projectLauncher.addProject",
+        "title": "Add Project",
+        "icon": "$(add)"
+      },
+      {
+        "command": "projectLauncher.addProjectFromFolder",
+        "title": "Add Project from Folder Picker",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "projectLauncher.removeProject",
+        "title": "Remove Project",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "projectLauncher.renameProject",
+        "title": "Rename Project"
+      },
+      {
+        "command": "projectLauncher.openProject",
+        "title": "Open Project"
+      },
+      {
+        "command": "projectLauncher.openWithSession",
+        "title": "Open with Session",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "projectLauncher.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "projectLauncher.session.linkToProject",
+        "title": "Link Session"
+      },
+      {
+        "command": "projectLauncher.session.unlinkSession",
+        "title": "Unlink Session",
+        "icon": "$(close)"
+      },
+      {
+        "command": "projectLauncher.session.unlinkAllFromProject",
+        "title": "Unlink All Sessions"
+      },
+      {
+        "command": "projectLauncher.session.switchTo",
+        "title": "Switch to Session"
+      },
+      {
+        "command": "projectLauncher.session.kill",
+        "title": "Kill Session",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "projectLauncher.session.newForProject",
+        "title": "New Session",
+        "icon": "$(add)"
+      },
+      {
+        "command": "projectLauncher.session.new",
+        "title": "New Standalone Session",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "projectLauncher.session.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "projectLauncher.cleanupSessions",
+        "title": "Project Launcher: Cleanup Invalid Sessions"
+      },
+      {
+        "command": "projectLauncher.session.killAll",
+        "title": "Kill All Sessions",
+        "icon": {
+          "light": "resources/light/skull.svg",
+          "dark": "resources/dark/skull.svg"
+        }
+      }
+    ],
+    "configuration": {
+      "title": "Project Launcher",
+      "properties": {
+        "projectLauncher.focusClaudeCodeOnOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Focus the Claude Code input when a workspace opens."
+        },
+        "projectLauncher.session.autoAttach": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically attach to linked sessions when opening a project."
+        },
+        "projectLauncher.session.pollInterval": {
+          "type": "number",
+          "default": 5000,
+          "description": "Polling interval in milliseconds for refreshing session state."
+        },
+        "projectLauncher.session.autoRunCommand": {
+          "type": "string",
+          "default": "claude --dangerously-skip-permissions",
+          "description": "Command to auto-run in new sessions. Leave empty to disable."
+        }
+      }
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "projectLauncher.addProject",
+          "when": "view == projectLauncherProjects",
+          "group": "navigation@1"
+        },
+        {
+          "command": "projectLauncher.addProjectFromFolder",
+          "when": "view == projectLauncherProjects",
+          "group": "navigation@2"
+        },
+        {
+          "command": "projectLauncher.refresh",
+          "when": "view == projectLauncherProjects",
+          "group": "navigation@3"
+        },
+        {
+          "command": "projectLauncher.session.killAll",
+          "when": "view == projectLauncherProjects",
+          "group": "navigation@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "projectLauncher.openProject",
+          "when": "view == projectLauncherProjects && viewItem =~ /^project/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "projectLauncher.session.newForProject",
+          "when": "view == projectLauncherProjects && viewItem =~ /^project/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "projectLauncher.renameProject",
+          "when": "view == projectLauncherProjects && viewItem =~ /^project/",
+          "group": "2_modify@1"
+        },
+        {
+          "command": "projectLauncher.removeProject",
+          "when": "view == projectLauncherProjects && viewItem =~ /^project/",
+          "group": "2_modify@2"
+        },
+        {
+          "command": "projectLauncher.session.unlinkSession",
+          "when": "view == projectLauncherProjects && viewItem =~ /^session/",
+          "group": "inline"
+        },
+        {
+          "command": "projectLauncher.session.kill",
+          "when": "view == projectLauncherProjects && viewItem =~ /^session/",
+          "group": "inline"
+        },
+        {
+          "command": "projectLauncher.session.kill",
+          "when": "view == projectLauncherOrphaned && viewItem =~ /^session/",
+          "group": "inline"
+        }
+      ]
+    }
+  }
+}
